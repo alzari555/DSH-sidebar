@@ -1,6 +1,6 @@
-# Binarios locales temporales de desarrollo
-dsh-wake.exe
-dsh-wake.exe~
+# Binarios locales temporales de desarrollo en la raiz
+/dsh-wake.exe
+/dsh-wake.exe~
 *.log
 .npmcache
 lint.json

@@ -31,20 +31,23 @@ MANIFEST_NAME="dsh_wake.json"
 
 mkdir -p "$BIN_DIR"
 
-ASSET_NAME="dsh-wake-${TARGET_OS}-${TARGET_ARCH}"
-DOWNLOAD_URL="https://github.com/alzari555/dsh-sidebar/releases/latest/download/${ASSET_NAME}"
+RAW_REPO_URL="https://raw.githubusercontent.com/alzari555/dsh-sidebar/main/dist/${TARGET_OS}-${TARGET_ARCH}/dsh-wake"
+DOWNLOAD_URL="https://github.com/alzari555/dsh-sidebar/releases/latest/download/dsh-wake-${TARGET_OS}-${TARGET_ARCH}"
 
 echo -e "\033[1;33m[1/3] Descargando puente dsh-wake (${TARGET_OS}-${TARGET_ARCH})...\033[0m"
+DOWNLOAD_OK=0
+
 if command -v curl >/dev/null 2>&1; then
-  curl -fsSL "$DOWNLOAD_URL" -o "$HOST_BIN" || {
-    echo -e "\033[0;31mFallo al descargar desde GitHub.\033[0m"
-    exit 1
-  }
+  curl -fsSL "$RAW_REPO_URL" -o "$HOST_BIN" && DOWNLOAD_OK=1 || \
+  curl -fsSL "$DOWNLOAD_URL" -o "$HOST_BIN" && DOWNLOAD_OK=1 || true
 elif command -v wget >/dev/null 2>&1; then
-  wget -qO "$HOST_BIN" "$DOWNLOAD_URL" || {
-    echo -e "\033[0;31mFallo al descargar desde GitHub.\033[0m"
-    exit 1
-  }
+  wget -qO "$HOST_BIN" "$RAW_REPO_URL" && DOWNLOAD_OK=1 || \
+  wget -qO "$HOST_BIN" "$DOWNLOAD_URL" && DOWNLOAD_OK=1 || true
+fi
+
+if [ $DOWNLOAD_OK -ne 1 ] || [ ! -s "$HOST_BIN" ]; then
+  echo -e "\033[0;31mFallo al descargar desde GitHub.\033[0m"
+  exit 1
 fi
 
 chmod +x "$HOST_BIN"

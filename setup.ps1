@@ -30,20 +30,31 @@ if ($arch -eq "x86") {
     return
 }
 
-$assetName = "dsh-wake-win-$arch.exe"
-$downloadUrl = "https://github.com/alzari555/dsh-sidebar/releases/latest/download/$assetName"
+# URLs posibles: primero en el repo (rama main), y como alternativa en Releases
+$rawRepoUrl = "https://raw.githubusercontent.com/alzari555/dsh-sidebar/main/dist/win32-$arch/dsh-wake.exe"
+$releaseUrl = "https://github.com/alzari555/dsh-sidebar/releases/latest/download/dsh-wake-win-$arch.exe"
 
 Write-Host "[1/3] Descargando puente dsh-wake ($arch)..." -ForegroundColor Yellow
+
+$downloadOk = $false
 try {
-    Invoke-WebRequest -Uri $downloadUrl -OutFile $hostExe -UseBasicParsing
+    Invoke-WebRequest -Uri $rawRepoUrl -OutFile $hostExe -UseBasicParsing
+    $downloadOk = $true
 } catch {
-    # Fallback si se ejecuta localmente durante pruebas
+    try {
+        Invoke-WebRequest -Uri $releaseUrl -OutFile $hostExe -UseBasicParsing
+        $downloadOk = $true
+    } catch {}
+}
+
+if (-not $downloadOk -or -not (Test-Path $hostExe) -or (Get-Item $hostExe).Length -lt 1000) {
+    # Fallback si se ejecuta desde una copia local del repositorio
     $localDist = Join-Path (Get-Location) "dist\win32-$arch\dsh-wake.exe"
     if (Test-Path $localDist) {
         Write-Host "  -> Usando binario local dist\win32-$arch\dsh-wake.exe..." -ForegroundColor DarkGray
         Copy-Item -Path $localDist -Destination $hostExe -Force
     } else {
-        Write-Error "No se pudo descargar $assetName desde GitHub ($($_.Exception.Message))."
+        Write-Error "No se pudo descargar el puente dsh-wake ($arch) desde GitHub."
         return
     }
 }
