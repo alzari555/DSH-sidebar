@@ -95,7 +95,9 @@ for DIR in "${BASE_DIRS[@]}"; do
 done
 
 echo -e "\033[1;33m[3/3] Verificando instalacion...\033[0m"
-"$HOST_BIN" --version >/dev/null 2>&1 || true
+if [ -f "$HOST_BIN" ]; then
+  echo -e "  -> Puente instalado en: $HOST_BIN"
+fi
 
 echo -e "\n\033[1;32m=========================================================\033[0m"
 echo -e "\033[1;32m [OK] DSH Sidebar configurado exitosamente!              \033[0m"

@@ -98,8 +98,11 @@ foreach ($k in $otherKeys) {
     } catch {}
 }
 
-Write-Host "[3/3] Verificando comunicación..." -ForegroundColor Yellow
-& $hostExe --version 2>$null | Out-Null
+Write-Host "[3/3] Verificando instalación..." -ForegroundColor Yellow
+if (Test-Path $hostExe) {
+    Write-Host "  -> Puente instalado en: $hostExe" -ForegroundColor DarkGray
+    Write-Host "  -> Manifiesto registrado en: $manifestPath" -ForegroundColor DarkGray
+}
 
 Write-Host ""
 Write-Host "=========================================================" -ForegroundColor Green
