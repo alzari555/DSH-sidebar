@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dsh-wake · Control</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11141c;
+      --card: #181d29;
+      --surface: #202737;
+      --border: #2c354b;
+      --text: #e6ebf5;
+      --muted: #93a0b8;
+      --blue: #5b78ff;
+      --blue-hover: #6e88ff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+    .wrap {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex: 0 0 auto;
+    }
+    .dot.running { background: var(--green); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16); }
+    .dot.starting, .dot.stopping { background: var(--amber); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18); }
+    .dot.error { background: var(--red); }
+    h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { border-color: #4b5a7e; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      flex: 1;
+    }
+    button.primary:hover:not(:disabled) { background: var(--blue-hover); }
+    button.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .stat-val {
+      margin-top: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+    }
+    .row + .row {
+      border-top: 1px solid rgba(44, 53, 75, 0.6);
+    }
+    select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font: inherit;
+    }
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12px;
+      user-select: none;
+    }
+    pre {
+      margin: 10px 0 0;
+      padding: 10px;
+      background: #0c0f15;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 220px;
+      overflow: auto;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #b7c3d9;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div class="brand">
+          <span id="dot" class="dot"></span>
+          <div>
+            <h1 id="title">DeepSeek Harness</h1>
+            <div id="subtitle" class="sub">Verificando estado…</div>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btnStart" class="primary" type="button">Iniciar DSH</button>
+        <button id="btnOpen" class="primary" type="button" hidden>Abrir Web UI</button>
+        <button id="btnStop" class="danger" type="button" hidden>Apagar y liberar RAM</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">RAM Launcher (Go)</div>
+        <div id="ramGo" class="stat-val">-</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">RAM Motor DSH</div>
+        <div id="ramDsh" class="stat-val">0 MB</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Conexiones activas</div>
+        <div id="conns" class="stat-val">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Auto-apagado</div>
+        <div id="countdown" class="stat-val">-</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Ahorro de RAM (cierre automático)</div>
+      <div class="row">
+        <span>Sin pestañas conectadas</span>
+        <select id="selNoClient">
+          <option value="60">1 min</option>
+          <option value="180">3 min</option>
+          <option value="300">5 min</option>
+          <option value="600">10 min</option>
+        </select>
+      </div>
+      <div class="row">
+        <span>Pestaña abierta sin actividad</span>
+        <select id="selInactive">
+          <option value="300">5 min</option>
+          <option value="900">15 min</option>
+          <option value="1800">30 min</option>
+          <option value="3600">60 min</option>
+          <option value="0">Nunca</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <details id="logsBox">
+        <summary>Logs en vivo de DSH</summary>
+        <pre id="logsPre">Sin registros todavía.</pre>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    const dot = document.getElementById('dot');
+    const title = document.getElementById('title');
+    const subtitle = document.getElementById('subtitle');
+    const btnStart = document.getElementById('btnStart');
+    const btnOpen = document.getElementById('btnOpen');
+    const btnStop = document.getElementById('btnStop');
+    const ramGo = document.getElementById('ramGo');
+    const ramDsh = document.getElementById('ramDsh');
+    const conns = document.getElementById('conns');
+    const countdown = document.getElementById('countdown');
+    const selNoClient = document.getElementById('selNoClient');
+    const selInactive = document.getElementById('selInactive');
+    const logsBox = document.getElementById('logsBox');
+    const logsPre = document.getElementById('logsPre');
+
+    let lastState = '';
+    let configLoaded = false;
+
+    function fmtSeconds(sec) {
+      if (sec == null || sec < 0) return '-';
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? m + 'm ' + s + 's' : s + 's';
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch('/_wake/api/status', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const st = await res.json();
+
+        dot.className = 'dot ' + st.state;
+        ramGo.textContent = st.wakeRamMb.toFixed(1) + ' MB';
+        ramDsh.textContent = st.state === 'stopped' ? '0.0 MB' : st.dshRamMb.toFixed(1) + ' MB (' + st.dshProcesses + ')';
+        conns.textContent = String(st.activeConnections);
+        countdown.textContent = st.state === 'running' ? fmtSeconds(st.idleRemainingSeconds) : '-';
+
+        if (st.state === 'running') {
+          title.textContent = 'DSH Activo';
+          subtitle.textContent = 'Perfil ' + st.profile + ' · listo para consultar';
+          btnStart.hidden = true;
+          btnOpen.hidden = false;
+          btnStop.hidden = false;
+          if (lastState === 'starting') {
+            window.location.replace('/');
+            return;
+          }
+        } else if (st.state === 'starting') {
+          title.textContent = 'Iniciando DSH…';
+          subtitle.textContent = 'Cargando plugins y Web UI oficial';
+          btnStart.hidden = false;
+          btnStart.disabled = true;
+          btnOpen.hidden = true;
+          btnStop.hidden = false;
+        } else if (st.state === 'stopping') {
+          title.textContent = 'Apagando DSH…';
+          subtitle.textContent = 'Liberando memoria RAM';
+          btnStart.hidden = true;
+          btnOpen.hidden = true;
+          btnStop.hidden = true;
+        } else {
+          title.textContent = 'DSH En reposo';
+          subtitle.textContent = st.lastError ? 'Error: ' + st.lastError : 'Motor apagado · 0 MB en uso';
+          btnStart.hidden = false;
+          btnStart.disabled = false;
+          btnOpen.hidden = true;
+          btnStop.hidden = true;
+        }
+
+        if (!configLoaded && st.config) {
+          selNoClient.value = String(st.config.idleNoClientSeconds);
+          selInactive.value = String(st.config.idleInactiveSeconds);
+          configLoaded = true;
+        }
+        lastState = st.state;
+
+        if (logsBox.open) {
+          const lres = await fetch('/_wake/api/logs', { cache: 'no-store' });
+          if (lres.ok) {
+            const data = await lres.json();
+            logsPre.textContent = (data.lines && data.lines.length) ? data.lines.join('\n') : 'Sin registros todavía.';
+          }
+        }
+      } catch (err) {
+        dot.className = 'dot';
+        title.textContent = 'DSH Apagado';
+        subtitle.textContent = 'Launcher cerrado · 0 MB RAM';
+      }
+    }
+
+    btnStart.addEventListener('click', async () => {
+      btnStart.disabled = true;
+      lastState = 'starting';
+      await fetch('/_wake/api/start', { method: 'POST' });
+      refresh();
+    });
+
+    btnOpen.addEventListener('click', () => {
+      window.location.href = '/';
+    });
+
+    btnStop.addEventListener('click', async () => {
+      btnStop.disabled = true;
+      await fetch('/_wake/api/stop', { method: 'POST' });
+      setTimeout(refresh, 400);
+    });
+
+    async function saveConfig() {
+      await fetch('/_wake/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          idleNoClientSeconds: Number(selNoClient.value),
+          idleInactiveSeconds: Number(selInactive.value),
+        }),
+      });
+      refresh();
+    }
+
+    selNoClient.addEventListener('change', saveConfig);
+    selInactive.addEventListener('change', saveConfig);
+    logsBox.addEventListener('toggle', () => { if (logsBox.open) refresh(); });
+
+    refresh();
+    setInterval(refresh, 1500);
+  </script>
+</body>
+</html>

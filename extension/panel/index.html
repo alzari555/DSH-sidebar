@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DSH Sidebar</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="status-pill" id="statusPill" title="Estado de DSH">
+        <span class="dot stopped" id="statusDot"></span>
+        <span class="status-text" id="statusText">En reposo · 0 MB</span>
+      </div>
+      <div class="actions">
+        <button type="button" id="webToggleBtn" class="toggle-btn on" aria-pressed="true" title="Leer la página abierta a la par">
+          <span class="toggle-dot"></span>
+          <span id="webToggleLabel">Web: ON</span>
+        </button>
+        <button type="button" id="refreshBtn" class="icon-btn" title="Actualizar lectura de la página actual" aria-label="Actualizar página">↻</button>
+        <button type="button" id="autoCloseBtn" class="toggle-btn auto on" aria-pressed="true" title="Auto-cierre por inactividad activado (clic para desactivar)" hidden>
+          <span id="autoCloseLabel">Auto: ON</span>
+        </button>
+        <button type="button" id="powerBtn" class="icon-btn" title="Control RAM / Apagar DSH" aria-label="Control DSH">⏻</button>
+      </div>
+    </header>
+
+    <main id="wakeView" class="wake-stage">
+      <section class="wake-card">
+        <img class="wake-logo" src="../icons/icon128.png" alt="DeepSeek Harness">
+        <h1 id="wakeTitle">DeepSeek Harness en reposo</h1>
+        <p id="wakeDesc">0 MB de RAM en uso. Iniciá el motor a demanda para abrir la Web UI oficial junto a tu página.</p>
+        <button type="button" id="startBtn" class="start-btn">Iniciar DSH</button>
+        <p id="wakeHint" class="wake-hint">Consulta de página abierta: <strong>Activada</strong></p>
+
+        <section id="setupCard" class="setup-card" hidden>
+          <p class="setup-title">Falta el asistente local</p>
+          <p class="setup-desc">Pegá este comando en una terminal para conectarlo. Después recargá la pestaña.</p>
+          <code id="setupCmd" class="setup-cmd"></code>
+          <button type="button" id="setupCopyBtn" class="setup-copy">Copiar comando</button>
+        </section>
+
+        <p id="wakeError" class="wake-error" hidden></p>
+      </section>
+    </main>
+
+    <iframe id="webuiFrame" class="webui-frame" title="DeepSeek Harness Web UI" allow="clipboard-read; clipboard-write" hidden></iframe>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>

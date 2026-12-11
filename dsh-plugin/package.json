@@ -1,0 +1,21 @@
+{
+  "name": "dsh-active-page",
+  "version": "0.1.0",
+  "description": "Reads the active browser tab synchronized by DSH Sidebar for official DeepSeek Harness Web UI.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": "^0.2.2-rc.5"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.5"
+  }
+}

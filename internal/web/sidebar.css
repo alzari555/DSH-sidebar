@@ -1,0 +1,21 @@
+/* Compact responsive polish injected into the official DSH Web UI when framed in a narrow sidebar */
+@media (max-width: 720px) {
+  aside[data-sidebar],
+  nav[aria-label*="sidebar" i],
+  [class*="sidebar-rail"],
+  [class*="left-sidebar"] {
+    max-width: 240px;
+  }
+
+  main,
+  [role="main"] {
+    min-width: 0 !important;
+  }
+
+  pre,
+  code,
+  table {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

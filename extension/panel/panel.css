@@ -1,0 +1,340 @@
+:root {
+  color-scheme: dark;
+  --bg: #11141c;
+  --surface: #1b202d;
+  --surface-alt: #171c27;
+  --border: #2a3144;
+  --border-strong: #39435c;
+  --text: #e4e9f2;
+  --text-strong: #f5f7fc;
+  --muted: #9aa5bc;
+  --faint: #6c778f;
+  --blue: #5b78ff;
+  --blue-hover: #6f89ff;
+  --green: #22a06b;
+  --green-soft: rgba(34, 160, 107, 0.16);
+  --green-text: #7ee2b8;
+  --amber: #f59e0b;
+  --red: #f97066;
+  --red-soft: #2e191b;
+  --red-border: #5c282b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.topbar {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(22, 26, 36, 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--faint);
+}
+
+.dot.running {
+  background: var(--green);
+  box-shadow: 0 0 0 3px rgba(34, 160, 107, 0.22);
+}
+
+.dot.starting {
+  background: var(--amber);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle-btn.on {
+  border-color: #2f6c50;
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+
+.toggle-btn.auto.on {
+  border-color: #35477d;
+  background: rgba(91, 120, 255, 0.16);
+  color: #a5b8ff;
+}
+
+.toggle-btn[hidden] {
+  display: none;
+}
+
+.toggle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.icon-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-btn.active {
+  border-color: var(--blue);
+  background: #1f2a4a;
+  color: #a5b8ff;
+}
+
+.wake-stage {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow: auto;
+}
+
+.wake-stage[hidden] {
+  display: none;
+}
+
+.wake-card {
+  width: 100%;
+  max-width: 310px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.wake-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.wake-card h1 {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.wake-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.start-btn {
+  margin-top: 4px;
+  width: 100%;
+  height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(77, 107, 254, 0.28);
+}
+
+.start-btn:hover:not(:disabled) {
+  background: var(--blue-hover);
+}
+
+.start-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.wake-hint {
+  font-size: 11.5px !important;
+  color: var(--faint) !important;
+}
+
+.wake-hint strong {
+  color: var(--text);
+}
+
+.wake-error {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--red-border);
+  background: var(--red-soft);
+  color: var(--red) !important;
+  font-size: 12px !important;
+  word-break: break-word;
+}
+
+.setup-card {
+  width: 100%;
+  margin-top: 2px;
+  padding: 11px 11px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-alt);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.setup-card[hidden] {
+  display: none;
+}
+
+.setup-title {
+  margin: 0;
+  font-size: 12px !important;
+  font-weight: 600;
+  color: var(--text-strong) !important;
+}
+
+.setup-desc {
+  margin: 0;
+  font-size: 11.5px !important;
+  line-height: 1.4;
+  color: var(--muted) !important;
+}
+
+.setup-cmd {
+  display: block;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: #10141d;
+  color: var(--green-text);
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.setup-copy {
+  align-self: flex-start;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setup-copy:hover {
+  border-color: var(--blue);
+  color: #a5b8ff;
+}
+
+.setup-copy.copied {
+  border-color: #2f6c50;
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+
+.webui-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: var(--bg);
+}
+
+.webui-frame[hidden] {
+  display: none;
+}
