@@ -22,10 +22,10 @@ const setupCopyBtn = document.getElementById('setupCopyBtn')
 const webuiFrame = document.getElementById('webuiFrame')
 
 let wakeStarting = false
+let wakeStopping = false
 let wakeStartAt = 0
 let bridgeToken = ''
 let currentState = 'stopped'
-let controlView = false
 let frameLoadedFor = ''
 let webMeta = { enabled: true, title: '', url: '' }
 let autoCloseDisabled = false
@@ -40,9 +40,9 @@ function fmtCountdown(sec) {
 function updateAutoCloseUI(visible) {
   autoCloseBtn.hidden = !visible
   const autoOn = !autoCloseDisabled
-  autoCloseBtn.className = `toggle-btn auto ${autoOn ? 'on' : 'off'}`
+  autoCloseBtn.className = `tb-btn${autoOn ? ' active' : ''}`
   autoCloseBtn.setAttribute('aria-pressed', String(autoOn))
-  autoCloseLabel.textContent = autoOn ? 'Auto: ON' : 'Auto: OFF'
+  autoCloseLabel.textContent = 'Auto'
   autoCloseBtn.title = autoOn
     ? 'Auto-cierre por inactividad activado (clic para desactivar)'
     : 'Auto-cierre desactivado — no se cerrará solo (clic para activar)'
@@ -71,16 +71,16 @@ async function probeWakeStatus(timeoutMs = 800) {
 
 function updateWebToggleUI() {
   const on = webMeta.enabled
-  webToggleBtn.className = `toggle-btn ${on ? 'on' : 'off'}`
+  webToggleBtn.className = `tb-btn${on ? ' web-on' : ''}`
   webToggleBtn.setAttribute('aria-pressed', String(on))
-  webToggleLabel.textContent = on ? 'Web: ON' : 'Web: OFF'
+  webToggleLabel.textContent = 'Web'
   if (on) {
     const pageDesc = webMeta.title || webMeta.url || 'sin página HTTP(S) activa'
-    webToggleBtn.title = `Consultando: ${pageDesc} (clic para pausar)`
-    wakeHint.textContent = `Consulta de página abierta: Activada`
+    webToggleBtn.title = `Leyendo: ${pageDesc} (clic para pausar)`
+    wakeHint.textContent = 'Lectura de página abierta: Activada'
   } else {
-    webToggleBtn.title = 'Consulta de página abierta desactivada (clic para activar)'
-    wakeHint.textContent = `Consulta de página abierta: Pausada`
+    webToggleBtn.title = 'Lectura de página abierta desactivada (clic para activar)'
+    wakeHint.textContent = 'Lectura de página abierta: Pausada'
   }
 }
 
@@ -112,7 +112,8 @@ setupCopyBtn.addEventListener('click', async () => {
   }, 1600)
 })
 
-function setError(message) {  if (!message) {
+function setError(message) {
+  if (!message) {
     wakeError.hidden = true
     wakeError.textContent = ''
     return
@@ -122,7 +123,6 @@ function setError(message) {  if (!message) {
 }
 
 function targetFrameURL() {
-  if (controlView) return `${WAKE_BASE_URL}/_wake`
   if (bridgeToken) return `${WAKE_BASE_URL}/_wake/enter?token=${encodeURIComponent(bridgeToken)}`
   return `${WAKE_BASE_URL}/`
 }
@@ -131,21 +131,25 @@ function renderState(snap) {
   const state = snap?.state || 'stopped'
   currentState = state
 
-  if (state === 'running') {
+  if (state === 'running' && !wakeStopping) {
     wakeStarting = false
     setError('')
     autoCloseDisabled = Boolean(snap?.config?.autoCloseDisabled)
     updateAutoCloseUI(true)
     statusDot.className = 'dot running'
-    const timerText = autoCloseDisabled
-      ? '∞'
-      : fmtCountdown(snap.idleRemainingSeconds)
-    statusText.textContent = `⏱ ${timerText}`
+
+    const ramMb = Math.round(Number(snap.dshRamMb || 0))
+    const timerText = fmtCountdown(snap.idleRemainingSeconds)
+    statusText.textContent = autoCloseDisabled
+      ? (ramMb > 0 ? `${ramMb} MB` : 'Activo')
+      : (ramMb > 0 ? `${ramMb} MB · ${timerText}` : timerText)
     statusPill.title = autoCloseDisabled
-      ? `DSH activo (${Number(snap.dshRamMb || 0).toFixed(0)} MB) · Auto-cierre desactivado`
-      : `DSH activo (${Number(snap.dshRamMb || 0).toFixed(0)} MB) · Auto-cierre en ${timerText}`
-    powerBtn.className = `icon-btn ${controlView ? 'active' : ''}`
-    powerBtn.title = controlView ? 'Volver al chat Web UI' : 'Control RAM / Apagar DSH'
+      ? `DSH activo (${ramMb} MB) · Auto-cierre desactivado`
+      : `DSH activo (${ramMb} MB) · Auto-cierre en ${timerText}`
+
+    powerBtn.disabled = false
+    powerBtn.className = 'tb-icon-btn danger'
+    powerBtn.title = 'Apagar DSH'
 
     wakeView.hidden = true
     webuiFrame.hidden = false
@@ -161,20 +165,38 @@ function renderState(snap) {
   webuiFrame.hidden = true
   wakeView.hidden = false
   updateAutoCloseUI(false)
-  powerBtn.className = 'icon-btn'
-  powerBtn.title = 'Iniciar DSH'
+
+  if (wakeStopping || state === 'stopping') {
+    statusDot.className = 'dot starting'
+    statusText.textContent = 'Apagando…'
+    powerBtn.disabled = true
+    powerBtn.className = 'tb-icon-btn'
+    powerBtn.title = 'Apagando DSH…'
+    wakeTitle.textContent = 'Apagando DeepSeek Harness…'
+    wakeDesc.textContent = 'Liberando memoria y cerrando el proceso local.'
+    startBtn.disabled = true
+    startBtn.textContent = 'Apagando…'
+    return
+  }
 
   const booting = state === 'starting' || (wakeStarting && state === 'stopped')
   if (booting) {
     statusDot.className = 'dot starting'
     statusText.textContent = 'Iniciando…'
+    powerBtn.disabled = true
+    powerBtn.className = 'tb-icon-btn'
+    powerBtn.title = 'Iniciando DSH…'
     wakeTitle.textContent = 'Iniciando DeepSeek Harness…'
     wakeDesc.textContent = 'Levantando el motor oficial y tus plugins.'
     startBtn.disabled = true
     startBtn.textContent = 'Iniciando DSH…'
   } else {
     statusDot.className = 'dot stopped'
-    statusText.textContent = 'En reposo · 0 MB'
+    statusText.textContent = 'En reposo'
+    statusPill.title = 'DSH en reposo · 0 MB de RAM'
+    powerBtn.disabled = false
+    powerBtn.className = 'tb-icon-btn'
+    powerBtn.title = 'Iniciar DSH'
     wakeTitle.textContent = 'DeepSeek Harness en reposo'
     wakeDesc.textContent = '0 MB de RAM en uso. Iniciá el motor a demanda para abrir la Web UI oficial junto a tu página.'
     startBtn.disabled = false
@@ -193,6 +215,10 @@ async function poll() {
     return
   }
 
+  if (wakeStopping && (!snap || snap.state === 'stopped')) {
+    wakeStopping = false
+  }
+
   if (snap?.state === 'stopped' && snap.lastError) {
     wakeStarting = false
     setError(snap.lastError)
@@ -205,10 +231,9 @@ async function poll() {
 }
 
 async function handleStart() {
-  if (wakeStarting) return
+  if (wakeStarting || wakeStopping) return
   wakeStarting = true
   wakeStartAt = Date.now()
-  controlView = false
   setError('')
   renderState({ state: 'starting' })
 
@@ -231,13 +256,26 @@ async function handleStart() {
   }
 }
 
+async function handleStop() {
+  if (wakeStopping || wakeStarting) return
+  wakeStopping = true
+  setError('')
+  renderState({ state: 'stopping' })
+  try {
+    await sendBg({ type: 'dsh-wake', action: 'stop' })
+  } catch {
+    // ignore; poll will reconcile
+  } finally {
+    await poll()
+    wakeStopping = false
+  }
+}
+
 startBtn.addEventListener('click', () => { void handleStart() })
 
 powerBtn.addEventListener('click', () => {
   if (currentState === 'running') {
-    controlView = !controlView
-    frameLoadedFor = ''
-    void poll()
+    void handleStop()
     return
   }
   void handleStart()

@@ -9,20 +9,41 @@
 <body>
   <div class="shell">
     <header class="topbar">
-      <div class="status-pill" id="statusPill" title="Estado de DSH">
+      <div class="status-group" id="statusPill" title="Estado de DSH">
         <span class="dot stopped" id="statusDot"></span>
-        <span class="status-text" id="statusText">En reposo · 0 MB</span>
+        <span class="status-text" id="statusText">En reposo</span>
       </div>
+
       <div class="actions">
-        <button type="button" id="webToggleBtn" class="toggle-btn on" aria-pressed="true" title="Leer la página abierta a la par">
-          <span class="toggle-dot"></span>
-          <span id="webToggleLabel">Web: ON</span>
+        <button type="button" id="webToggleBtn" class="tb-btn active" aria-pressed="true" title="Leer la página abierta a la par">
+          <svg class="tb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.35"/>
+            <path d="M2.4 8h11.2M8 2a9.5 9.5 0 0 1 2.4 6A9.5 9.5 0 0 1 8 14a9.5 9.5 0 0 1-2.4-6A9.5 9.5 0 0 1 8 2Z" stroke="currentColor" stroke-width="1.35"/>
+          </svg>
+          <span id="webToggleLabel">Web</span>
         </button>
-        <button type="button" id="refreshBtn" class="icon-btn" title="Actualizar lectura de la página actual" aria-label="Actualizar página">↻</button>
-        <button type="button" id="autoCloseBtn" class="toggle-btn auto on" aria-pressed="true" title="Auto-cierre por inactividad activado (clic para desactivar)" hidden>
-          <span id="autoCloseLabel">Auto: ON</span>
+
+        <button type="button" id="refreshBtn" class="tb-icon-btn" title="Actualizar lectura de la página actual" aria-label="Actualizar página">
+          <svg class="tb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.2 8a5.2 5.2 0 1 1-1.35-3.5M13.2 2.8v2.6h-2.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
         </button>
-        <button type="button" id="powerBtn" class="icon-btn" title="Control RAM / Apagar DSH" aria-label="Control DSH">⏻</button>
+
+        <button type="button" id="autoCloseBtn" class="tb-btn active" aria-pressed="true" title="Auto-cierre por inactividad activado (clic para desactivar)" hidden>
+          <svg class="tb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8.5" r="5.25" stroke="currentColor" stroke-width="1.35"/>
+            <path d="M8 5.8v2.9l2 1.2M6.2 2h3.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="autoCloseLabel">Auto</span>
+        </button>
+
+        <span class="tb-sep" aria-hidden="true"></span>
+
+        <button type="button" id="powerBtn" class="tb-icon-btn" title="Iniciar DSH" aria-label="Encender o apagar DSH">
+          <svg class="tb-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.2v5.1M4.6 4.1a5.4 5.4 0 1 0 6.8 0" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -32,7 +53,7 @@
         <h1 id="wakeTitle">DeepSeek Harness en reposo</h1>
         <p id="wakeDesc">0 MB de RAM en uso. Iniciá el motor a demanda para abrir la Web UI oficial junto a tu página.</p>
         <button type="button" id="startBtn" class="start-btn">Iniciar DSH</button>
-        <p id="wakeHint" class="wake-hint">Consulta de página abierta: <strong>Activada</strong></p>
+        <p id="wakeHint" class="wake-hint">Lectura de página abierta: <strong>Activada</strong></p>
 
         <section id="setupCard" class="setup-card" hidden>
           <p class="setup-title">Falta el asistente local</p>
