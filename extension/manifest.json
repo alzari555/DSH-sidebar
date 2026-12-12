@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "DSH Sidebar",
   "description": "Sidebar for the official DeepSeek Harness Web UI with on-demand launch and optional active-page reading.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "browser_specific_settings": {
     "gecko": {
       "id": "dsh-sidebar-wake@local.addon",
